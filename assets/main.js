@@ -165,7 +165,7 @@ function lineList({ lines, running, shown }) {
       ${name}${icon(show ? 'eye' : 'hidden', 17)}</button>`
     })
     .join('')
-  const reset = overrides.size ? '<button class="link" data-auto>Auto</button>' : ''
+  const reset = overrides.size ? '<button class="link" data-auto>Hide inactive lines</button>' : ''
   put($('rows'), rows + (shown.length < lines.length ? showAll : '') + reset)
 }
 
