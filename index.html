@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>PATH Train Tracker · Beta</title>
+    <title>PATH Train Tracker</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" href="./assets/favicon.svg" />
@@ -12,11 +12,7 @@
     <main>
       <header>
         <img src="./assets/favicon.svg" width="40" height="40" alt="" />
-        <h1>
-          <b>PATH</b>
-          <span>Train Tracker</span>
-        </h1>
-        <small>Beta</small>
+        <h1>PATH <span>Train Tracker</span></h1>
         <div id="time-mode" class="segments" role="group" aria-label="Arrival times">
           <button
             data-time="countdown"
@@ -54,6 +50,8 @@
         <i></i>
         <button id="settings" title="Map settings" aria-label="Map settings" data-icon="sliders"></button>
         <button id="help" title="How it works" aria-label="How it works" data-icon="help"></button>
+        <a id="github" title="GitHub repository" aria-label="GitHub repository"
+          data-icon="github" target="_blank" rel="noopener noreferrer" hidden></a>
       </header>
       <section class="canvas">
         <div id="tiles" aria-hidden="true"></div>

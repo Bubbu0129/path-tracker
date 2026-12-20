@@ -1,7 +1,7 @@
 import { project } from './track.js'
 import { $, clamp } from './ui.js'
 
-const minZoom = 10, maxZoom = 18
+const maxZoom = 18
 
 export function camera(stops, render) {
   const tiles = $('tiles'),
@@ -11,9 +11,11 @@ export function camera(stops, render) {
     fingers = new Map()
   let w,
     h,
+    inset,
     cx,
     cy,
-    z = 12,
+    minZoom,
+    z,
     home = true,
     drag = false,
     first,
@@ -81,24 +83,20 @@ export function camera(stops, render) {
     check()
     draw()
   }
+  function fitZoom(box) {
+    const width = Math.max(1, w - inset.left - inset.right)
+    const height = Math.max(h * 0.43, h - inset.top - inset.bottom)
+    const pixels = Math.min(
+      width / (box.right - box.left || 1e-6),
+      height / (box.bottom - box.top || 1e-6)
+    )
+    return clamp(Math.log2(pixels / 256), 10, 15.5)
+  }
   function fit(coords = all) {
     home = coords === all
     const box = home ? limits : bounds(coords)
-    const small = w <= 760,
-      top = small ? 85 : Math.min(230, h * 0.25),
-      bottom = small ? 121 : 94,
-      left = small ? 42 : 87,
-      right = small ? 57 : 114
-    z = clamp(
-      Math.log2(
-        Math.min(
-          (w - left - right) / (box.right - box.left || 1e-6),
-          Math.max(h * 0.43, h - top - bottom) / (box.bottom - box.top || 1e-6)
-        ) / 256
-      ),
-      minZoom,
-      15.5
-    )
+    const { left, right, top, bottom } = inset
+    z = home ? minZoom : Math.max(minZoom, fitZoom(box))
     cx = (box.left + box.right) / 2 + (right - left) / 2 / scale()
     cy = (box.top + box.bottom) / 2 + (bottom - top) / 2 / scale()
     layout()
@@ -114,9 +112,15 @@ export function camera(stops, render) {
     h = svg.clientHeight
     if (!w || !h) return
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
-    if (!cx && w < 670) east()
-    else if (home || !cx) fit()
-    else layout()
+    inset = w <= 760
+      ? { left: 42, right: 57, top: 85, bottom: 121 }
+      : { left: 87, right: 114, top: Math.min(230, h * 0.25), bottom: 94 }
+    minZoom = Math.floor(fitZoom(limits))
+    if (home) fit()
+    else {
+      z = Math.max(z, minZoom)
+      layout()
+    }
   }
   function move(delta, px = w / 2, py = h / 2, dx = 0, dy = 0) {
     const old = scale()

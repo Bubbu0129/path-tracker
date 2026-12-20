@@ -353,6 +353,13 @@ function changeInterval(s) {
 }
 
 async function start() {
+  const owner = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i)?.[1]
+  if (owner) {
+    const project = location.pathname.split('/')[1]
+    const repo = !project || project === 'index.html' ? location.hostname : project
+    $('github').href = `https://github.com/${owner}/${repo}`
+    $('github').hidden = false
+  }
   for (const el of document.querySelectorAll('[data-icon]'))
     el.innerHTML = icon(el.dataset.icon, el.closest('.legend,.example') ? 17 : 20)
   let preferClock = false

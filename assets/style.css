@@ -12,7 +12,7 @@ button {
   padding: 0; background: none; transition: background-color 0.15s, color 0.15s; border-radius: 8px;
   touch-action: manipulation;
 }
-button:hover:not(:disabled) { color: #173e75; background: #eff4fa; }
+button:hover:not(:disabled), header a:hover { color: #173e75; background: #eff4fa; }
 button:disabled { opacity: 0.45; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 3px solid #4481e7; outline-offset: 2px; }
 button svg, button span[data-icon] {
@@ -30,12 +30,6 @@ header {
 
 header img { margin-right: 8px; }
 h1 { font-size: 1.42rem; letter-spacing: -0.047em; font-weight: 540; white-space: nowrap; }
-h1 b { font-weight: 830; }
-
-header small {
-  font-size: 0.72rem; color: #416089; background: #ecf2fb; margin-left: 5px; font-weight: 670;
-  border-radius: 6px; padding: 4px 7px;
-}
 .source { display: flex; align-items: center; gap: 15px; margin-left: auto; margin-right: 4px; }
 #status {
   display: flex; align-items: center; gap: 7px; background: #edf2f8; color: #4d627a; font-size: 0.84rem;
@@ -50,7 +44,8 @@ header small {
   text-align: right;
 }
 
-header button { width: 39px; height: 39px; color: #34455b; }
+header button, header a { width: 39px; height: 39px; color: #34455b; }
+header a { display: grid; place-items: center; border-radius: 8px; }
 #enable { width: auto; padding: 0 8px; white-space: nowrap; }
 
 header i, .legend i { height: 23px; width: 1px; display: block; background: #dce3ea; margin: 0 8px; }
@@ -259,7 +254,7 @@ input { accent-color: var(--blue); margin: 16px 0 0; width: 100%; }
 #time-mode .short { display: none; }
 
 @media (max-width: 1080px) {
-  header small, #sync { display: none; }
+  #sync { display: none; }
   #time-mode { margin-left: 11px; }
 }
 
@@ -282,10 +277,10 @@ input { accent-color: var(--blue); margin: 16px 0 0; width: 100%; }
   }
   header img { width: 32px; height: 32px; margin-right: 6px; }
   h1 { font-size: 1.07rem; }
-  header small, header i, #sync { display: none; }
-  header button { width: 31px; }
+  header i, #sync { display: none; }
+  header button, header a { width: 31px; }
   #enable { font-size: 0.76rem; padding: 0 4px; }
-  header button svg { width: 18px; }
+  header svg { width: 18px; }
   #status { font-size: 0.72rem; padding: 5px 7px; gap: 5px; }
   .zoom { top: var(--p); bottom: auto; display: flex; gap: 6px; align-items: flex-start; }
   .zoom aside { display: flex; border-radius: 12px; }
