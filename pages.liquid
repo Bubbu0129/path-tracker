@@ -1,0 +1,7 @@
+---
+permalink: /path-live.user.js
+layout: null
+---
+{%- assign tracker = '/' | absolute_url | replace_first: 'http://', 'https://' -%}
+{%- capture script -%}{% include_relative path-live.user.js %}{%- endcapture -%}
+{{ script | replace: 'http://127.0.0.1:4173/', tracker }}

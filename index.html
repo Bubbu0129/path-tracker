@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PATH Train Tracker · Beta</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./assets/favicon.svg" width="40" height="40" alt="" />
+        <h1>
+          <b>PATH</b>
+          <span>Train Tracker</span>
+        </h1>
+        <small>Beta</small>
+        <div id="time-mode" class="segments" role="group" aria-label="Arrival times">
+          <button
+            data-time="countdown"
+            aria-label="Countdown"
+            aria-pressed="true"
+            title="Show time remaining"
+          >
+            <span data-icon="countdown"></span>
+            <span class="long">Countdown</span>
+            <span class="short">Min</span>
+          </button>
+          <button
+            data-time="clock"
+            aria-label="Clock time"
+            aria-pressed="false"
+            title="Show New York time (24-hour)"
+          >
+            <span data-icon="clock"></span>
+            <span class="long">Clock time</span>
+            <span class="short">Clock</span>
+            <span class="zone">ET</span>
+          </button>
+        </div>
+        <div class="source">
+          <strong id="status" role="status">Syncing</strong>
+          <span id="sync">Loading reports</span>
+        </div>
+        <button id="enable" class="link" aria-haspopup="dialog" hidden>Go live</button>
+        <button
+          id="refresh"
+          title="Refresh departures"
+          aria-label="Refresh departures"
+          data-icon="refresh"
+        ></button>
+        <i></i>
+        <button id="settings" title="Map settings" aria-label="Map settings" data-icon="sliders"></button>
+        <button id="help" title="How it works" aria-label="How it works" data-icon="help"></button>
+      </header>
+      <section class="canvas">
+        <div id="tiles" aria-hidden="true"></div>
+        <svg id="map" role="group" aria-label="PATH system map">
+          <defs>
+            <linearGradient id="via" x1="0" x2="1" y1="0" y2=".2">
+              <stop stop-color="#237de5" offset=".5" />
+              <stop stop-color="#f59613" offset=".5" />
+            </linearGradient>
+          </defs>
+          <g id="rails" pointer-events="none"></g>
+          <g id="trace" pointer-events="none"></g>
+          <g id="stops"></g>
+          <g id="trains"></g>
+          <g id="labels"></g>
+        </svg>
+        <aside id="filter">
+          <button id="fold" aria-label="Toggle lines">
+            <span data-icon="layers"></span>
+            Lines
+            <span data-icon="up"></span>
+          </button>
+          <div id="rows"></div>
+        </aside>
+        <aside id="detail" hidden></aside>
+        <aside id="board" hidden></aside>
+        <aside id="notice" hidden role="status">
+          <span></span>
+          <button id="retry" class="link">Retry</button>
+        </aside>
+        <aside id="error" role="alert" hidden></aside>
+        <aside class="legend">
+          <button id="count" aria-label="View all trains">
+            <span data-icon="train"></span>
+            <b>Loading…</b>
+            <span data-icon="right"></span>
+          </button>
+          <i></i>
+          <span class="legend-item">
+            <time data-example>5m</time>
+            Reported
+          </span>
+          <span class="legend-item">
+            <time class="open" data-example>~5m</time>
+            Inferred
+          </span>
+        </aside>
+        <div class="zoom">
+          <aside>
+            <button id="plus" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button>
+            <button id="minus" aria-label="Zoom out" title="Zoom out" data-icon="minus"></button>
+          </aside>
+          <aside>
+            <button
+              id="fit"
+              aria-label="Fit all 13 stations"
+              title="Fit all 13 stations"
+              data-icon="fit"
+            ></button>
+          </aside>
+          <aside id="eastcontrol">
+            <button
+              id="east"
+              title="Focus on Jersey City and Manhattan"
+              aria-label="Focus on Jersey City and Manhattan"
+              data-icon="focus"
+            ></button>
+          </aside>
+        </div>
+        <div id="tile-error" hidden>
+          Some map tiles are unavailable.
+          <button class="link">Retry</button>
+        </div>
+        <div class="credit">
+          <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer" target="_blank" rel="noopener">U.S. Census Bureau</a> ·
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+            © OpenStreetMap contributors
+          </a>
+        </div>
+      </section>
+    </main>
+    <dialog id="setup" aria-labelledby="setup-title">
+      <div class="head">
+        <h2 id="setup-title">Live departures</h2>
+        <button data-close aria-label="Close" data-icon="x"></button>
+      </div>
+      <p>Demo mode uses PATH forecasts from January 22, 2024. To see current trains, install the tracker script in this browser.</p>
+      <ol>
+        <li>Install <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Tampermonkey</a> and allow userscripts.</li>
+        <li>Open the <a href="./path-live.user.js" target="_blank" rel="noopener">PATH live script</a> and choose <b>Install</b>.</li>
+        <li>Reload this page and look for the green <b>Live</b> badge.</li>
+      </ol>
+      <p>The script reads public departures from www.panynj.gov without cookies. It polls only while this tab is visible.</p>
+      <div class="head end">
+        <button class="link" data-close>Stay in demo</button>
+        <button class="primary" id="reload">Reload tracker</button>
+      </div>
+    </dialog>
+    <dialog id="config">
+      <div class="head">
+        <h2>Map settings</h2>
+        <button data-close aria-label="Close" data-icon="x"></button>
+      </div>
+      <h3>Live refresh interval</h3>
+      <div class="segments">
+        <button data-sec="15" aria-pressed="true">15 sec</button>
+        <button data-sec="30">30 sec</button>
+        <button data-sec="60">60 sec</button>
+      </div>
+      <p>This setting applies when the live script is installed. The map switches to Demo if RidePATH is unavailable.</p>
+      <h3>
+        <label for="epsilon">Matching tolerance</label>
+        <b id="value">±120 s</b>
+      </h3>
+      <input id="epsilon" type="range" min="30" max="240" step="15" value="120" />
+      <p>
+        A narrow window can split one train into two. A wide window can merge trains running close together.
+      </p>
+      <div class="head end">
+        <button id="reset" class="link">Reset defaults</button>
+        <button class="primary" data-close>Done</button>
+      </div>
+    </dialog>
+    <dialog id="guide">
+      <div class="head">
+        <h2>Reading the map</h2>
+        <button data-close aria-label="Close" data-icon="x"></button>
+      </div>
+      <p>
+        Hover or tap a train to follow its remaining route. Select a station for departures. Drag to pan,
+        pinch or scroll to zoom. Fit shows all 13 stations.
+      </p>
+      <p>
+        Switch between
+        <b>Countdown</b>
+        and
+        <b>Clock time</b>
+        in the header. The clock uses 24-hour New York time. Your browser remembers this choice.
+      </p>
+      <p>
+        Lines with no active or upcoming trains are hidden automatically. Use the eye to show or hide a
+        line, or select Auto to follow the feed again.
+      </p>
+      <div class="key">
+        <span class="example" data-icon="train"></span>
+        <span>
+          <b>Train</b>
+          Traveling or due to depart within 90 seconds. The tip shows direction.
+        </span>
+        <span class="example waiting" data-icon="train"></span>
+        <span>
+          <b>Upcoming departure</b>
+          The next later trip at an origin. It may not be at the platform yet.
+        </span>
+        <time data-example>5m</time>
+        <span>
+          <b>Reported</b>
+          RidePATH lists a matching forecast here.
+        </span>
+        <time class="open" data-example>~5m</time>
+        <span>
+          <b>Inferred</b>
+          Estimated from other stops. Terminals usually have no inbound report.
+        </span>
+      </div>
+      <h3>How positions are estimated</h3>
+      <p>
+        <b>Demo</b> uses two <a href="https://github.com/steviek/PathWidgetXplat/blob/8996b82e2aa2b32e18ef593f058141736688006d/composeApp/src/commonTest/kotlin/com/sixbynine/transit/path/api/impl/BackfillCalculationTest.kt#L1289-L2516" target="_blank" rel="noopener">PathWidgetXplat samples</a>
+        from January 22, 2024 at 09:05 and 09:18 ET. Train positions between samples are estimated.
+        Choose <b>Go live</b> to install the optional
+        Tampermonkey script. <b>Live</b> uses current RidePATH reports and falls back to Demo if they go stale.
+      </p>
+      <p>
+        RidePATH publishes station forecasts without unique train IDs. In each direction, we start with the
+        first unmatched report. Each later station's closest unused forecast within the tolerance becomes the
+        new time reference. Missing stops share time proportionally to their usual running times.
+      </p>
+      <p>
+        The fraction of elapsed time gives the fraction of track length traveled, measured along the curves.
+        Markers stay at stops within eight seconds of a forecast. A connector points to the position when
+        markers overlap.
+      </p>
+      <p>
+        Under the Hudson, trains normally use the southern tube toward Manhattan (B to Christopher Street,
+        F to WTC) and the northern tube toward New Jersey (A from Christopher Street, E from WTC).
+        Zoom in to see the mapped spacing. The map separates nearby tracks slightly when zoomed out.
+      </p>
+      <p>
+        RidePATH departures don’t identify the actual track. During single-tracking or reroutes,
+        trains can use a different tube. Check PATH before traveling.
+      </p>
+      <h3 class="links">
+        <a href="https://www.panynj.gov/path/en/schedules-maps.html" target="_blank">PATH maps</a>
+        <a href="https://www.panynj.gov/path/en/schedules-maps/weekday-schedules.html" target="_blank">Timetable</a>
+        <a href="https://www.panynj.gov/bin/portauthority/ridepath.json" target="_blank">RidePATH data</a>
+        <a
+          href="https://github.com/steviek/PathWidgetXplat/blob/8996b82e2aa2b32e18ef593f058141736688006d/api/src/commonMain/kotlin/com/sixbynine/transit/path/api/impl/TrainBackfillHelper.kt#L142-L249"
+          target="_blank"
+        >
+          Travel times
+        </a>
+      </h3>
+      <p>
+        Waterways from the U.S. Census Bureau. Tracks © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>
+        (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank">ODbL 1.0</a>).
+        <a href="https://www.openstreetmap.org/fixthemap" target="_blank">Report a track issue</a>
+      </p>
+    </dialog>
+    <script type="module" src="./assets/main.js"></script>
+  </body>
+</html>

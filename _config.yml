@@ -1,0 +1,2 @@
+# Generate the published userscript from its local version in pages.liquid.
+exclude: [path-live.user.js, README.md, package.json, tests, tracks.js]
